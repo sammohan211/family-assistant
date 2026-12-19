@@ -104,6 +104,7 @@ class ExerciseLogActivityArgs(_StrictModel):
     weight: float | None = Field(default=None, ge=0)
     distance_km: float | None = Field(default=None, ge=0)
     duration_minutes: int | None = Field(default=None, ge=1)
+    steps: int | None = Field(default=None, ge=1)
     notes: str | None = None
 
 
@@ -251,6 +252,7 @@ def _handle_exercise_log_activity(
             weight=_to_decimal(args.weight),
             distance_km=_to_decimal(args.distance_km),
             duration_minutes=args.duration_minutes,
+            steps=args.steps,
             notes=args.notes,
         )
     except ScoringInputError as exc:
@@ -362,8 +364,10 @@ TOOLS: dict[str, ToolSpec] = {
                 "unknown names return a validation error. "
                 "Provide the inputs the exercise's scoring_type expects: "
                 "weighted -> sets/reps/weight; distance -> distance_km; "
-                "bodyweight_fraction -> sets/reps; timed (cardio) -> duration_minutes, "
-                "with distance_km optional. duration_minutes is optional on other types."
+                "steps (stair machines) -> steps; "
+                "bodyweight_fraction -> sets/reps; timed -> duration_minutes, "
+                "with distance_km optional. Every cardio exercise also needs "
+                "duration_minutes; it is optional on strength."
             ),
         ),
         ToolSpec(

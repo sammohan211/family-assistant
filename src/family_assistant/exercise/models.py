@@ -65,6 +65,7 @@ class ExerciseLog(Base):
     weight: Mapped[Decimal | None] = mapped_column(Numeric(6, 2), nullable=True)
     distance_km: Mapped[Decimal | None] = mapped_column(Numeric(7, 3), nullable=True)
     duration_minutes: Mapped[int | None] = mapped_column(Integer(), nullable=True)
+    steps: Mapped[int | None] = mapped_column(Integer(), nullable=True)
     work_score: Mapped[Decimal] = mapped_column(Numeric(12, 3), server_default="0")
     body_weight_used: Mapped[Decimal | None] = mapped_column(Numeric(5, 2), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text(), nullable=True)

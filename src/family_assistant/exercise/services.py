@@ -18,7 +18,7 @@ from sqlalchemy.orm import selectinload
 
 from family_assistant.auth.models import User
 from family_assistant.exercise.models import Exercise, ExerciseLog
-from family_assistant.exercise.scoring import SCORING_TYPES, compute_work_score
+from family_assistant.exercise.scoring import SCORING_TYPES, ScoringInputError, compute_work_score
 from family_assistant.exercise.summary import invalidate_all, invalidate_weeks
 from family_assistant.exercise.taxonomy import LOCATIONS, MODALITIES, MUSCLES, REGIONS
 
@@ -239,7 +239,11 @@ def _score_for(
     weight: Decimal | None,
     distance_km: Decimal | None,
     duration_minutes: int | None,
+    steps: int | None,
 ) -> Decimal:
+    # Weekly cardio totals count minutes, whatever the score is based on.
+    if exercise.modality == "cardio" and duration_minutes is None:
+        raise ScoringInputError("cardio requires duration_minutes")
     return compute_work_score(
         exercise.scoring_type,
         body_weight=body_weight,
@@ -249,6 +253,7 @@ def _score_for(
         weight=weight,
         distance_km=distance_km,
         duration_minutes=duration_minutes,
+        steps=steps,
     )
 
 
@@ -264,6 +269,7 @@ def create_log(
     distance_km: Decimal | None,
     duration_minutes: int | None,
     notes: str | None,
+    steps: int | None = None,
 ) -> ExerciseLog:
     work_score = _score_for(
         exercise=exercise,
@@ -273,6 +279,7 @@ def create_log(
         weight=weight,
         distance_km=distance_km,
         duration_minutes=duration_minutes,
+        steps=steps,
     )
     log = ExerciseLog(
         user_id=user.id,
@@ -283,6 +290,7 @@ def create_log(
         weight=weight,
         distance_km=distance_km,
         duration_minutes=duration_minutes,
+        steps=steps,
         work_score=work_score,
         body_weight_used=user.body_weight,
         notes=notes.strip() if notes else None,
@@ -307,6 +315,7 @@ def update_log(
     distance_km: Decimal | None,
     duration_minutes: int | None,
     notes: str | None,
+    steps: int | None = None,
 ) -> ExerciseLog | None:
     log = db.get(ExerciseLog, log_id)
     if log is None:
@@ -322,6 +331,7 @@ def update_log(
         weight=weight,
         distance_km=distance_km,
         duration_minutes=duration_minutes,
+        steps=steps,
     )
     invalidate_weeks(db, user_id=log.user_id, dates=[log.date, entry_date])
     log.exercise_id = exercise.id
@@ -331,6 +341,7 @@ def update_log(
     log.weight = weight
     log.distance_km = distance_km
     log.duration_minutes = duration_minutes
+    log.steps = steps
     log.notes = notes.strip() if notes else None
     log.work_score = work_score
     log.body_weight_used = body_weight

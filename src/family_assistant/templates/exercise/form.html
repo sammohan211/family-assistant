@@ -36,18 +36,20 @@
     {% set weight_val = form_data.weight if 'weight' in form_data else ("%g"|format(log_item.weight) if log_item and log_item.weight is not none else '') %}
     {% set distance_val = form_data.distance_km if 'distance_km' in form_data else ("%g"|format(log_item.distance_km) if log_item and log_item.distance_km is not none else '') %}
     {% set duration_val = form_data.duration_minutes if 'duration_minutes' in form_data else (log_item.duration_minutes|string if log_item and log_item.duration_minutes is not none else '') %}
+    {% set steps_val = form_data.steps if 'steps' in form_data else (log_item.steps|string if log_item and log_item.steps is not none else '') %}
     {% set notes_val = form_data.notes if 'notes' in form_data else (log_item.notes if log_item and log_item.notes else '') %}
 
     <form method="post"
           action="/exercise{% if log_item %}/{{ log_item.id }}{% endif %}"
           x-data='{
             scoringByExercise: {{ scoring_by_exercise|tojson }},
+            cardioIds: {{ cardio_ids|tojson }},
             lastByExercise: {{ last_sessions|tojson }},
             selectedId: "{{ exercise_id_val }}",
             get scoring() { return this.scoringByExercise[this.selectedId] || ""; },
             get last() { return this.lastByExercise[this.selectedId] || null; },
             useLast() {
-              for (const f of ["sets", "reps", "weight", "distance_km", "duration_minutes"]) {
+              for (const f of ["sets", "reps", "weight", "distance_km", "duration_minutes", "steps"]) {
                 this.$refs[f].value = this.last[f];
               }
             },
@@ -55,7 +57,8 @@
             get needsWeight() { return this.scoring === "weighted"; },
             get needsDistance() { return this.scoring === "distance"; },
             get showsDistance() { return this.scoring === "distance" || this.scoring === "timed"; },
-            get needsDuration() { return this.scoring === "timed"; }
+            get needsDuration() { return this.scoring === "timed" || this.cardioIds.includes(this.selectedId); },
+            get needsSteps() { return this.scoring === "steps"; }
           }'
           class="space-y-4 bg-white rounded-lg border border-gray-200 p-6">
       {{ csrf_input() }}
@@ -131,6 +134,19 @@
           <p x-show="needsDistance" class="mt-1 text-xs text-gray-500">
             Score = distance × your body weight
             {% if user.body_weight %}({{ "%g"|format(user.body_weight) }}){% else %}(set body weight above first){% endif %}.
+          </p>
+        </div>
+        <div x-show="needsSteps" x-cloak class="sm:col-span-3">
+          <label for="steps" class="block text-sm font-medium text-gray-700">Steps</label>
+          <input id="steps" name="steps" x-ref="steps"
+                 x-bind:placeholder="last ? last.steps : ''" type="number" min="1" step="1"
+                 x-bind:required="needsSteps"
+                 value="{{ steps_val }}"
+                 class="mt-1 block w-48 rounded-md border border-gray-300 px-3 py-2.5 shadow-sm focus:border-accent focus:ring-accent">
+          <p class="mt-1 text-xs text-gray-500">
+            Score = steps ÷ 273 × your body weight
+            {% if user.body_weight %}({{ "%g"|format(user.body_weight) }}){% else %}(set body weight above first){% endif %}.
+            273 steps take about the effort of walking 1 km.
           </p>
         </div>
       </div>

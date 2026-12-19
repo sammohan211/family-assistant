@@ -11,6 +11,7 @@ from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from family_assistant.ai_gateway.tools import (
@@ -279,7 +280,7 @@ def test_log_score_persists_when_body_weight_later_changes(
         reps=None,
         weight=None,
         distance_km=Decimal("4"),
-        duration_minutes=None,
+        duration_minutes=48,
         notes=None,
     )
     original_score = log.work_score
@@ -785,6 +786,7 @@ def test_log_create_distance_succeeds_with_body_weight(
             "exercise_id": str(ex.id),
             "date": "2026-05-18",
             "distance_km": "5",
+            "duration_minutes": "30",
         },
         follow_redirects=False,
     )
@@ -1088,3 +1090,71 @@ def test_edit_log_form_has_no_last_session_hints(
 
     assert response.status_code == 200
     assert "Sep 19, 2026" not in response.text
+
+
+# ---------------------------------------------------------------------------
+# Steps scoring (stair machines) and cardio minutes
+# ---------------------------------------------------------------------------
+
+
+def _stairs(db: Session):
+    return create_exercise(
+        db,
+        name="StairMaster",
+        region="lower",
+        modality="cardio",
+        primary_muscles=["quads"],
+        scoring_type="steps",
+    )
+
+
+def test_steps_log_scores_with_body_weight_and_displays(
+    authenticated_client: TestClient, db_session: Session, seeded_user: User
+) -> None:
+    seeded_user.body_weight = Decimal("213")
+    db_session.commit()
+    ex = _stairs(db_session)
+    data = {"exercise_id": str(ex.id), "date": "2026-12-16", "duration_minutes": "52"}
+
+    missing = authenticated_client.post("/exercise", data=data)
+    assert missing.status_code == 400
+    assert "requires steps" in missing.text
+
+    saved = authenticated_client.post(
+        "/exercise", data={**data, "steps": "1800"}, follow_redirects=False
+    )
+    assert saved.status_code == 303
+    log = db_session.scalars(select(ExerciseLog)).one()
+    assert (log.steps, log.duration_minutes) == (1800, 52)
+    assert round(log.work_score) == 1404  # 1800 / 273 x 213
+
+    page = authenticated_client.get("/exercise").text
+    assert "1,800 steps" in page
+    assert ">1,404<" in page
+    assert 'value="1800"' in authenticated_client.get(f"/exercise/{log.id}/edit").text
+
+    authenticated_client.post(f"/exercise/{log.id}", data={**data, "steps": "273"})
+    db_session.refresh(log)
+    assert log.steps == 273
+    assert log.work_score == Decimal("213")
+
+
+def test_cardio_requires_minutes_even_when_scored_by_distance(
+    authenticated_client: TestClient, db_session: Session, seeded_user: User
+) -> None:
+    seeded_user.body_weight = Decimal("213")
+    db_session.commit()
+    ex = create_exercise(
+        db_session,
+        name="Treadmill",
+        region="lower",
+        modality="cardio",
+        primary_muscles=["calves"],
+        scoring_type="distance",
+    )
+    response = authenticated_client.post(
+        "/exercise",
+        data={"exercise_id": str(ex.id), "date": "2026-12-18", "distance_km": "2.4"},
+    )
+    assert response.status_code == 400
+    assert "cardio requires duration_minutes" in response.text

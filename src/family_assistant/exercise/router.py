@@ -158,6 +158,10 @@ def _parse_optional_decimal(raw: str, label: str) -> tuple[Decimal | None, str |
     return value, None
 
 
+def _cardio_ids(exercises: list[Exercise]) -> list[str]:
+    return [str(ex.id) for ex in exercises if ex.modality == "cardio"]
+
+
 def _scoring_by_exercise(exercises: list[Exercise]) -> dict[str, str]:
     return {str(ex.id): ex.scoring_type for ex in exercises}
 
@@ -178,6 +182,8 @@ def _last_session_hint(log: ExerciseLog) -> dict[str, str]:
         parts.append(f"{_fmt_number(log.distance_km)} km")
     if log.duration_minutes is not None:
         parts.append(f"{log.duration_minutes} min")
+    if log.steps is not None:
+        parts.append(f"{log.steps:,} steps")
     return {
         "date": f"{log.date:%b} {log.date.day}, {log.date.year}",
         "summary": " · ".join(parts),
@@ -187,6 +193,7 @@ def _last_session_hint(log: ExerciseLog) -> dict[str, str]:
         "weight": _fmt_number(log.weight),
         "distance_km": _fmt_number(log.distance_km),
         "duration_minutes": _fmt_number(log.duration_minutes),
+        "steps": "" if log.steps is None else str(log.steps),
     }
 
 
@@ -216,6 +223,7 @@ def _render_log_form(
             "user": user,
             "exercises": exercises,
             "scoring_by_exercise": _scoring_by_exercise(exercises),
+            "cardio_ids": _cardio_ids(exercises),
             "last_sessions": last_sessions or {},
             "error": error,
             "form_data": form_data or {},
@@ -557,6 +565,7 @@ def _validate_and_create_or_update(
     weight_raw: str,
     distance_km_raw: str,
     duration_minutes_raw: str,
+    steps_raw: str,
     notes: str,
 ) -> Response:
     form_data = {
@@ -567,6 +576,7 @@ def _validate_and_create_or_update(
         "weight": weight_raw,
         "distance_km": distance_km_raw,
         "duration_minutes": duration_minutes_raw,
+        "steps": steps_raw,
         "notes": notes,
     }
 
@@ -620,10 +630,13 @@ def _validate_and_create_or_update(
     sets, sets_error = _parse_optional_int(sets_raw, "Sets")
     reps, reps_error = _parse_optional_int(reps_raw, "Reps")
     duration, duration_error = _parse_optional_int(duration_minutes_raw, "Duration")
+    steps, steps_error = _parse_optional_int(steps_raw, "Steps")
     weight, weight_error = _parse_optional_decimal(weight_raw, "Weight")
     distance_km, distance_error = _parse_optional_decimal(distance_km_raw, "Distance")
 
-    field_error = sets_error or reps_error or duration_error or weight_error or distance_error
+    field_error = (
+        sets_error or reps_error or duration_error or steps_error or weight_error or distance_error
+    )
     if field_error is not None:
         return _render_log_form(
             request,
@@ -647,6 +660,7 @@ def _validate_and_create_or_update(
                 weight=weight,
                 distance_km=distance_km,
                 duration_minutes=duration,
+                steps=steps,
                 notes=notes or None,
             )
         else:
@@ -661,6 +675,7 @@ def _validate_and_create_or_update(
                 weight=weight,
                 distance_km=distance_km,
                 duration_minutes=duration,
+                steps=steps,
                 notes=notes or None,
             )
     except ScoringInputError as exc:
@@ -689,6 +704,7 @@ def log_create_view(
     weight: Annotated[str, Form()] = "",
     distance_km: Annotated[str, Form()] = "",
     duration_minutes: Annotated[str, Form()] = "",
+    steps: Annotated[str, Form()] = "",
     notes: Annotated[str, Form()] = "",
 ) -> Response:
     exercises = list_exercises(db)
@@ -705,6 +721,7 @@ def log_create_view(
         weight_raw=weight,
         distance_km_raw=distance_km,
         duration_minutes_raw=duration_minutes,
+        steps_raw=steps,
         notes=notes,
     )
 
@@ -736,6 +753,7 @@ def log_update_view(
     weight: Annotated[str, Form()] = "",
     distance_km: Annotated[str, Form()] = "",
     duration_minutes: Annotated[str, Form()] = "",
+    steps: Annotated[str, Form()] = "",
     notes: Annotated[str, Form()] = "",
 ) -> Response:
     log_item = get_log(db, log_id)
@@ -755,6 +773,7 @@ def log_update_view(
         weight_raw=weight,
         distance_km_raw=distance_km,
         duration_minutes_raw=duration_minutes,
+        steps_raw=steps,
         notes=notes,
     )
 

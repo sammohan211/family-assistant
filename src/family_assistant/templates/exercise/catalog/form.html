@@ -89,8 +89,9 @@
         <option value="bodyweight_fraction" {% if scoring_type_val == 'bodyweight_fraction' %}selected{% endif %}>bodyweight_fraction (body weight × fraction × reps × sets)</option>
         <option value="timed" {% if scoring_type_val == 'timed' %}selected{% endif %}>timed (minutes)</option>
         <option value="distance" {% if scoring_type_val == 'distance' %}selected{% endif %}>distance (km × body weight)</option>
+        <option value="steps" {% if scoring_type_val == 'steps' %}selected{% endif %}>steps (steps ÷ 273 × body weight)</option>
       </select>
-      <p class="mt-1 text-xs text-gray-500">Cardio is usually <code>timed</code>. A score is only compared with earlier logs of the same exercise.</p>
+      <p class="mt-1 text-xs text-gray-500">For cardio, use <code>distance</code> for walking and hiking, <code>steps</code> for stair machines, otherwise <code>timed</code>. A score is only compared with earlier logs of the same exercise.</p>
     </div>
 
     {{ muscle_checkboxes("primary_muscles", "Primary muscles", "The main muscles worked. At least one. For cardio, the muscles it keeps from going stale.", primary_val) }}

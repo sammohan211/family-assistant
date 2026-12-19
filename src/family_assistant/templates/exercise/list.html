@@ -46,11 +46,12 @@
             {% elif log.exercise.scoring_type == "bodyweight_fraction" %}
               {{ log.sets }} × {{ log.reps }}
             {% endif %}
+            {% if log.steps %}{{ "{:,}".format(log.steps) }} steps{% endif %}
             {% if log.duration_minutes %}
               <span class="text-xs text-gray-500">· {{ log.duration_minutes }} min</span>
             {% endif %}
           </td>
-          <td class="px-4 py-2 text-right font-medium tabular-nums">{{ "%g"|format(log.work_score) }}</td>
+          <td class="px-4 py-2 text-right font-medium tabular-nums">{{ "{:,.0f}".format(log.work_score) }}</td>
           <td class="px-4 py-2 text-right whitespace-nowrap">
             <a href="/exercise/{{ log.id }}/edit"
                class="text-accent hover:underline mr-3">Edit</a>

@@ -20,6 +20,7 @@ from alembic.config import Config
 
 ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
 BEFORE = "0025_glucose_readings"
+AFTER = "0026_exercise_catalog_remodel"
 EMAIL = "migration-0026@example.com"
 
 
@@ -132,7 +133,7 @@ def test_upgrade_retags_catalog_and_rescores_cardio(engine: Engine, alembic_cfg:
     with engine.begin() as conn:
         _seed_old_catalog(conn, row_machine_logged=False)
 
-    command.upgrade(alembic_cfg, "head")
+    command.upgrade(alembic_cfg, AFTER)
 
     with engine.connect() as conn:
         assert _exercise(conn, "Lat pulldown") == {
@@ -187,7 +188,7 @@ def test_upgrade_keeps_logged_row_machine_and_adds_rowing(
     with engine.begin() as conn:
         _seed_old_catalog(conn, row_machine_logged=True)
 
-    command.upgrade(alembic_cfg, "head")
+    command.upgrade(alembic_cfg, AFTER)
 
     with engine.connect() as conn:
         row = _exercise(conn, "Row Machine")
@@ -203,7 +204,7 @@ def test_upgrade_keeps_logged_row_machine_and_adds_rowing(
 def test_downgrade_restores_old_columns(engine: Engine, alembic_cfg: Config) -> None:
     with engine.begin() as conn:
         _seed_old_catalog(conn, row_machine_logged=False)
-    command.upgrade(alembic_cfg, "head")
+    command.upgrade(alembic_cfg, AFTER)
 
     command.downgrade(alembic_cfg, BEFORE)
 

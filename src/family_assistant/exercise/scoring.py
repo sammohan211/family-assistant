@@ -10,7 +10,19 @@ A work score is only meaningful against earlier logs of the *same* exercise
 
 from decimal import Decimal
 
-SCORING_TYPES: tuple[str, ...] = ("weighted", "distance", "bodyweight_fraction", "timed")
+SCORING_TYPES: tuple[str, ...] = (
+    "weighted",
+    "distance",
+    "steps",
+    "bodyweight_fraction",
+    "timed",
+)
+
+# Stair-machine steps that take about the effort of walking 1 km on the flat.
+# Climbing 1 m costs ~18x walking 1 m (ACSM metabolic equations: 1.8 vs 0.1
+# ml O2/kg/min per m/min) and a step is ~20.3 cm: 1000 / (0.203 * 18) = ~273.
+# Migration 0031 rescored old logs with the same number.
+STEPS_PER_KM = Decimal("273")
 
 
 class ScoringInputError(ValueError):
@@ -31,12 +43,14 @@ def compute_work_score(
     weight: Decimal | None,
     distance_km: Decimal | None,
     duration_minutes: int | None = None,
+    steps: int | None = None,
 ) -> Decimal:
     """Return the work score for one log entry.
 
     Formulas (PRD §10.7, §10.16):
       - weighted:            weight * reps * sets
       - distance:            distance_km * body_weight
+      - steps:               steps / STEPS_PER_KM * body_weight
       - bodyweight_fraction: body_weight * bodyweight_fraction * reps * sets
       - timed:               duration_minutes
     """
@@ -51,6 +65,13 @@ def compute_work_score(
         if body_weight is None:
             raise ScoringInputError("distance scoring requires the user's body_weight to be set")
         return _to_decimal(distance_km) * _to_decimal(body_weight)
+
+    if scoring_type == "steps":
+        if steps is None:
+            raise ScoringInputError("steps scoring requires steps")
+        if body_weight is None:
+            raise ScoringInputError("steps scoring requires the user's body_weight to be set")
+        return _to_decimal(steps) / STEPS_PER_KM * _to_decimal(body_weight)
 
     if scoring_type == "bodyweight_fraction":
         if reps is None or sets is None:
