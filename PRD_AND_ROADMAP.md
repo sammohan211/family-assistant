@@ -120,7 +120,9 @@ Two tables: a household-shared **catalog** of named exercises and per-user **log
 
 ### 10.8 Dashboard
 
-Five cards: today's meals; **due household tasks** (overdue + due-today, with one-click Done — added with §10.11); this week's school lunches per kid; open grocery (count + quick-add + first items); the current user's recent assistant activity. AI-generated weekly summary card: phase 2. A **training priorities** card (§10.16 step 3) spans the top row for users with exercise logs in the last 4 weeks; it updates as you log and gets AI wording at most once a week.
+Six cards: today's meals; **due household tasks** (overdue + due-today, with one-click Done — added with §10.11); this week's school lunches per kid; the current user's **active projects** (progress, soonest unfinished milestone, stale flag — added 2026-12-19); open grocery (count + quick-add + first items); the current user's recent assistant activity. AI-generated weekly summary card: phase 2. A **training priorities** card (§10.16 step 3) spans the top row for users with exercise logs in the last 4 weeks; it updates as you log and gets AI wording at most once a week.
+
+**Collapsible cards (2026-12-19):** every card starts closed, showing only its title, a one-line summary (red when something is overdue) and a plus/minus button. Which cards are open is remembered per device (browser `localStorage`), not per user.
 
 ### 10.9 Blood Pressure Module
 
@@ -552,7 +554,7 @@ All build-time questions have answers now: model = whatever `OPENROUTER_MODEL` p
 - **Clarification Phase 3** — multi-turn threads (`thread_id`, `pending_clarification`).
 - **Deterministic eval set** — `tests/eval/` of (input, expected_tool_calls) pairs scored 0–1; catches prompt regressions on model changes.
 - **Output guardrails as a named pipeline layer** — consolidate the scattered blank-field/FK/confirm checks into one `output_guardrails(...) → ALLOW | BLOCK | ESCALATE | FALLBACK` step.
-- **Assistant tools + dashboard cards for BP, hikes, glucose, tasks, lessons, projects** — these modules shipped UI-only by design; add write tools (`bp.log_reading`, `hike.log_hike`, `task.add`/`task.complete`, `project.log_progress`, ...), read support, and cards (latest BP, trail progress) when a flow demands them. (The tasks dashboard card already shipped — §10.8.) Blood Sugar (§10.15) is deliberately excluded from this list for now — its whole point is owner-only privacy, so an assistant tool there needs its own explicit decision, not a default "expand coverage" pass.
+- **Assistant tools + dashboard cards for BP, hikes, glucose, tasks, lessons, projects** — these modules shipped UI-only by design; add write tools (`bp.log_reading`, `hike.log_hike`, `task.add`/`task.complete`, `project.log_progress`, ...), read support, and cards (latest BP, trail progress) when a flow demands them. (The tasks and projects dashboard cards already shipped — §10.8.) Blood Sugar (§10.15) is deliberately excluded from this list for now — its whole point is owner-only privacy, so an assistant tool there needs its own explicit decision, not a default "expand coverage" pass.
 - **`USER_NAME` cosmetic** — pending cleanup from the cloud migration.
 
 **Deferred decisions:** pgvector image stays although unused (free phase-3 option). Memory `subject_id` orphans (polymorphic, no FK) — revisit only if orphans surface in the UI.

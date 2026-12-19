@@ -99,6 +99,13 @@ class Project(Base):
         return sum(1 for m in self.milestones if m.done)
 
     @property
+    def next_milestone(self) -> "ProjectMilestone | None":
+        """The unfinished milestone due soonest; undated ones come after dated
+        ones, in list order."""
+        pending = [m for m in self.milestones if not m.done]
+        return min(pending, key=lambda m: m.target_date or date.max, default=None)
+
+    @property
     def last_touched(self) -> date | None:
         """Most recent sign of life: latest journal entry or milestone
         completion. Drives the stale-project signal."""

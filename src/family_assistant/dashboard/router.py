@@ -34,6 +34,7 @@ from family_assistant.lunch_plan.services import (
     list_week_entries as list_lunch_week_entries,
 )
 from family_assistant.meal_plan.services import list_entries_for_date
+from family_assistant.projects.services import list_projects
 from family_assistant.templating import templates
 
 router = APIRouter(
@@ -86,6 +87,7 @@ def index(
                 list_lunch_week_entries(db, week_start=week_start),
             ),
             "week_start": week_start,
+            "projects": [p for p in list_projects(db, user=user) if p.status == "active"],
             "open_items": open_items,
             "open_count": len(open_items),
             "recent_interactions": list_recent_interactions(db, user_id=user.id, limit=5),

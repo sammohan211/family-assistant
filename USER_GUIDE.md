@@ -10,7 +10,7 @@ Exactly two login users, both set via `USER1_*` / `USER2_*` in `.env`. Email + p
 
 ## Dashboard
 
-`/dashboard` — the landing page after login. Five cards: **today's meals**, **tasks due** (overdue and due-today household tasks, with a one-click Done), **school lunches this week** per kid, **grocery** (quick-add + first 5 open items), and **your recent assistant activity** (last 5 prompts, per user).
+`/dashboard` — the landing page after login. Each card starts closed, showing a one-line summary; press **+** to open it and **−** to hide it again. Your device remembers which cards you left open. Six cards: **today's meals**, **tasks due** (overdue and due-today household tasks, with a one-click Done), **school lunches this week** per kid, **your active projects** (progress and next milestone), **grocery** (quick-add + first 5 open items), and **your recent assistant activity** (last 5 prompts, per user).
 
 The grocery quick-add creates an open item with just a name; if the name already matches an open item (case-insensitive) it silently does nothing — use the full grocery page to override or set extra fields.
 
