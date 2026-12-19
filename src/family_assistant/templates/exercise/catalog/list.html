@@ -40,7 +40,7 @@
           </td>
           <td class="px-4 py-2 text-gray-700">
             {{ ex.scoring_type }}
-            {% if ex.scoring_type == "bodyweight_fraction" %}
+            {% if ex.scoring_type in ("bodyweight_fraction", "weighted_bodyweight") %}
               <span class="text-xs text-gray-500">× {{ "%g"|format(ex.bodyweight_fraction) }}</span>
             {% endif %}
           </td>

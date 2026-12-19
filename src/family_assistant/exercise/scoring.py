@@ -15,6 +15,7 @@ SCORING_TYPES: tuple[str, ...] = (
     "distance",
     "steps",
     "bodyweight_fraction",
+    "weighted_bodyweight",
     "timed",
     "timed_bodyweight",
 )
@@ -58,6 +59,7 @@ def compute_work_score(
       - distance:            distance_km * body_weight
       - steps:               steps / STEPS_PER_KM * body_weight
       - bodyweight_fraction: body_weight * bodyweight_fraction * reps * sets
+      - weighted_bodyweight: (body_weight * bodyweight_fraction + weight) * reps * sets
       - timed:               duration_minutes
       - timed_bodyweight:    duration_minutes * WALK_KM_PER_MINUTE * body_weight
     """
@@ -93,6 +95,21 @@ def compute_work_score(
             else Decimal("1.000")
         )
         return _to_decimal(body_weight) * fraction * _to_decimal(reps) * _to_decimal(sets)
+
+    if scoring_type == "weighted_bodyweight":
+        if weight is None or reps is None or sets is None:
+            raise ScoringInputError("weighted_bodyweight scoring requires weight, reps, and sets")
+        if body_weight is None:
+            raise ScoringInputError(
+                "weighted_bodyweight scoring requires the user's body_weight to be set"
+            )
+        fraction = (
+            _to_decimal(bodyweight_fraction)
+            if bodyweight_fraction is not None
+            else Decimal("1.000")
+        )
+        load = _to_decimal(body_weight) * fraction + _to_decimal(weight)
+        return load * _to_decimal(reps) * _to_decimal(sets)
 
     if scoring_type == "timed":
         if duration_minutes is None:

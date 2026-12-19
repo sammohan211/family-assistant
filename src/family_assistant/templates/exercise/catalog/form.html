@@ -87,6 +87,7 @@
               class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2.5 shadow-sm focus:border-accent focus:ring-accent">
         <option value="weighted" {% if scoring_type_val == 'weighted' %}selected{% endif %}>weighted (weight × reps × sets)</option>
         <option value="bodyweight_fraction" {% if scoring_type_val == 'bodyweight_fraction' %}selected{% endif %}>bodyweight_fraction (body weight × fraction × reps × sets)</option>
+        <option value="weighted_bodyweight" {% if scoring_type_val == 'weighted_bodyweight' %}selected{% endif %}>weighted_bodyweight ((body weight × fraction + weight) × reps × sets)</option>
         <option value="timed" {% if scoring_type_val == 'timed' %}selected{% endif %}>timed (minutes)</option>
         <option value="timed_bodyweight" {% if scoring_type_val == 'timed_bodyweight' %}selected{% endif %}>timed_bodyweight (minutes × 0.14 × body weight)</option>
         <option value="distance" {% if scoring_type_val == 'distance' %}selected{% endif %}>distance (km × body weight)</option>
@@ -107,7 +108,7 @@
              value="{{ fraction_val }}"
              class="mt-1 block w-32 rounded-md border border-gray-300 px-3 py-2.5 shadow-sm focus:border-accent focus:ring-accent">
       <p class="mt-1 text-xs text-gray-500">
-        Only used when scoring type is <code>bodyweight_fraction</code>.
+        Only used when scoring type is <code>bodyweight_fraction</code> or <code>weighted_bodyweight</code>.
         Captain's chair = 0.5; pull-ups = 1.0.
       </p>
     </div>

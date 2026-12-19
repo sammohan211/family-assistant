@@ -53,8 +53,8 @@
                 this.$refs[f].value = this.last[f];
               }
             },
-            get needsSetsReps() { return this.scoring === "weighted" || this.scoring === "bodyweight_fraction"; },
-            get needsWeight() { return this.scoring === "weighted"; },
+            get needsSetsReps() { return ["weighted", "bodyweight_fraction", "weighted_bodyweight"].includes(this.scoring); },
+            get needsWeight() { return this.scoring === "weighted" || this.scoring === "weighted_bodyweight"; },
             get needsDistance() { return this.scoring === "distance"; },
             get showsDistance() { return this.scoring === "distance" || this.scoring.startsWith("timed"); },
             get needsDuration() { return this.scoring.startsWith("timed") || this.cardioIds.includes(this.selectedId); },

@@ -21,7 +21,7 @@ from family_assistant.db import get_sessionmaker
 from family_assistant.exercise.services import create_exercise, get_exercise_by_name
 
 # (name, region, modality, location, primary, secondary, scoring_type, bodyweight_fraction)
-# Same table as migration 0026, plus the cardio scoring from 0031. Cardio "primary"
+# Same table as migration 0026, plus the scoring changes from 0031 and 0032. Cardio "primary"
 # muscles are the ones it keeps from going stale.
 CATALOG: list[tuple[str, str, str, str, list[str], list[str], str, Decimal]] = [
     (
@@ -253,8 +253,8 @@ CATALOG: list[tuple[str, str, str, str, list[str], list[str], str, Decimal]] = [
         "gym",
         ["abs", "hip_flexors"],
         [],
-        "weighted",
-        Decimal("1.000"),
+        "weighted_bodyweight",
+        Decimal("0.400"),
     ),
     (
         "Leg Raise unweighted",
@@ -314,8 +314,8 @@ CATALOG: list[tuple[str, str, str, str, list[str], list[str], str, Decimal]] = [
         "both",
         ["quads", "glutes"],
         ["adductors"],
-        "weighted",
-        Decimal("1.000"),
+        "weighted_bodyweight",
+        Decimal("0.650"),
     ),
     (
         "Bodyweight squat",

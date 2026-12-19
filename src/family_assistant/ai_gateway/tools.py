@@ -363,7 +363,7 @@ TOOLS: dict[str, ToolSpec] = {
                 "Reference an existing catalog exercise by name (case-insensitive); "
                 "unknown names return a validation error. "
                 "Provide the inputs the exercise's scoring_type expects: "
-                "weighted -> sets/reps/weight; distance -> distance_km; "
+                "weighted and weighted_bodyweight -> sets/reps/weight; distance -> distance_km; "
                 "steps (stair machines) -> steps; "
                 "bodyweight_fraction -> sets/reps; timed and timed_bodyweight -> duration_minutes, "
                 "with distance_km optional. Every cardio exercise also needs "

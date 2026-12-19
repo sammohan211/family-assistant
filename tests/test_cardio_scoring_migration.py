@@ -107,3 +107,32 @@ def test_rescores_cardio_and_back(engine: Engine, alembic_cfg: Config) -> None:
         (None, Decimal("20.000")),
         (None, Decimal("20.000")),
     ]
+
+
+def test_rescores_dumbbell_squat_and_back(engine: Engine, alembic_cfg: Config) -> None:
+    command.upgrade(alembic_cfg, AFTER)
+    with engine.begin() as conn:
+        uid = conn.execute(
+            text(
+                "INSERT INTO users (name, email, password_hash, body_weight) "
+                "VALUES ('M', :email, 'x', 200) RETURNING id"
+            ),
+            {"email": EMAIL},
+        ).scalar_one()
+        for name in ("Dumbbell squat", "Leg press"):
+            conn.execute(
+                text(
+                    "WITH e AS (INSERT INTO exercises (name, region, modality, location, "
+                    "scoring_type) VALUES (:name, 'lower', 'strength', 'both', 'weighted') "
+                    "RETURNING id) INSERT INTO exercise_logs (user_id, exercise_id, date, sets, "
+                    "reps, weight, body_weight_used, work_score) "
+                    "SELECT :uid, id, '2026-10-08', 2, 7, 30, 213, 420 FROM e"
+                ),
+                {"name": name, "uid": uid},
+            )
+
+    command.upgrade(alembic_cfg, "0032_weighted_bw_scoring")
+    assert _rows(engine, "work_score") == [(Decimal("2358.300"),), (Decimal("420.000"),)]
+
+    command.downgrade(alembic_cfg, AFTER)
+    assert _rows(engine, "work_score") == [(Decimal("420.000"),), (Decimal("420.000"),)]

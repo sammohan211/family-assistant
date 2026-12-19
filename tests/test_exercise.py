@@ -1170,3 +1170,24 @@ def test_elliptical_scores_minutes_with_body_weight() -> None:
         compute_work_score("timed_bodyweight", body_weight=None, duration_minutes=20, **inputs)
     with pytest.raises(ScoringInputError, match="duration_minutes"):
         compute_work_score("timed_bodyweight", body_weight=Decimal("213"), **inputs)
+
+
+def test_dumbbell_squat_counts_body_weight_and_dumbbells(
+    authenticated_client: TestClient, db_session: Session, seeded_user: User
+) -> None:
+    set_body_weight(db_session, user=seeded_user, body_weight=Decimal("213"))
+    ex = create_exercise(
+        db_session,
+        name="Dumbbell squat",
+        region="lower",
+        primary_muscles=["quads"],
+        scoring_type="weighted_bodyweight",
+        bodyweight_fraction=Decimal("0.650"),
+    )
+    data = {"exercise_id": str(ex.id), "date": "2026-10-08", "sets": "2", "reps": "7"}
+    assert "requires weight" in authenticated_client.post("/exercise", data=data).text
+
+    authenticated_client.post("/exercise", data={**data, "weight": "30"})
+    log = db_session.scalars(select(ExerciseLog)).one()
+    assert log.work_score == Decimal("2358.3")  # (213 x 0.65 + 30) x 7 x 2
+    assert "2 \u00d7 7 @ 30" in authenticated_client.get("/exercise").text

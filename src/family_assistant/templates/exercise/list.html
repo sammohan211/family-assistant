@@ -39,7 +39,7 @@
             <span class="ml-1 text-xs text-gray-500">{{ log.exercise.region }}</span>
           </td>
           <td class="px-4 py-2 text-gray-700">
-            {% if log.exercise.scoring_type == "weighted" %}
+            {% if log.exercise.scoring_type in ("weighted", "weighted_bodyweight") %}
               {{ log.sets }} × {{ log.reps }} @ {{ "%g"|format(log.weight) }}
             {% elif log.exercise.scoring_type in ("distance", "timed", "timed_bodyweight") and log.distance_km is not none %}
               {{ "%g"|format(log.distance_km) }} km
