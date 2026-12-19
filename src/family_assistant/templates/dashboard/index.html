@@ -82,7 +82,7 @@
 
     {% call card("meals", "Today's meals",
                  (todays_meals | map(attribute="title") | join(", ")) if todays_meals else "Nothing planned",
-                 "/meal-plan", "Meal plan", extra_class="border-t-[3px] border-t-accent") %}
+                 "/meal-plan", "Meal plan") %}
       {% if todays_meals %}
       <ul class="divide-y divide-gray-200">
         {% for meal in todays_meals %}
