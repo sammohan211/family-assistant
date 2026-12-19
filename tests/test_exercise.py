@@ -1191,3 +1191,51 @@ def test_dumbbell_squat_counts_body_weight_and_dumbbells(
     log = db_session.scalars(select(ExerciseLog)).one()
     assert log.work_score == Decimal("2358.3")  # (213 x 0.65 + 30) x 7 x 2
     assert "2 \u00d7 7 @ 30" in authenticated_client.get("/exercise").text
+
+
+def test_changing_fraction_rescores_past_logs(
+    authenticated_client: TestClient, db_session: Session, seeded_user: User
+) -> None:
+    set_body_weight(db_session, user=seeded_user, body_weight=Decimal("200"))
+    ex = create_exercise(
+        db_session,
+        name="Captain's chair",
+        region="core",
+        primary_muscles=["abs"],
+        scoring_type="bodyweight_fraction",
+    )
+    log = create_log(
+        db_session,
+        user=seeded_user,
+        exercise=ex,
+        entry_date=date(2026, 7, 19),
+        sets=2,
+        reps=10,
+        weight=None,
+        distance_km=None,
+        duration_minutes=None,
+        notes=None,
+    )
+    assert log.work_score == Decimal("4000")
+    # Today's weight must not leak into an old session.
+    set_body_weight(db_session, user=seeded_user, body_weight=Decimal("180"))
+    form = {
+        "name": "Captain's chair",
+        "region": "core",
+        "modality": "strength",
+        "location": "gym",
+        "primary_muscles": ["abs"],
+        "scoring_type": "bodyweight_fraction",
+        "bodyweight_fraction": "0.5",
+    }
+    authenticated_client.post(f"/exercise/catalog/{ex.id}", data=form)
+    db_session.refresh(log)
+    assert log.work_score == Decimal("2000")
+    assert log.body_weight_used == Decimal("200")
+
+    # The session has no weight, so weighted scoring can't apply: score kept.
+    authenticated_client.post(
+        f"/exercise/catalog/{ex.id}", data={**form, "scoring_type": "weighted"}
+    )
+    db_session.refresh(log)
+    assert log.work_score == Decimal("2000")

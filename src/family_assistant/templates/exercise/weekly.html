@@ -56,6 +56,8 @@
     Sets count primary muscles in full and secondary muscles at half; cardio counts minutes.
   </p>
 
+  {% if trend %}{% include "exercise/_score_trend.html" %}{% endif %}
+
   <div class="grid gap-4 sm:grid-cols-3 mb-6">
     <div class="rounded-lg border border-gray-200 bg-white p-4">
       <p class="text-sm text-gray-500">Active days</p>

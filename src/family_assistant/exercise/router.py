@@ -48,6 +48,7 @@ from family_assistant.exercise.taxonomy import (
     REGIONS,
     muscle_label,
 )
+from family_assistant.exercise.trends import get_score_trend
 from family_assistant.settings import get_settings
 from family_assistant.templating import templates
 
@@ -309,6 +310,7 @@ def weekly_view(
         {
             "summary": summary,
             "prior": prior,
+            "trend": get_score_trend(db, user=user, start=start),
             "week_start": start,
             "user": user,
             "prev_week": (start - timedelta(days=7)).isoformat(),

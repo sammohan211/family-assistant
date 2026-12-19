@@ -1,0 +1,105 @@
+{# Weekly score section for exercise/weekly.html. Strength and cardio get separate
+   charts with their own scales; the dashed line is the 3-month average. #}
+{% macro change(pct) -%}
+{% if pct is none %}<span class="text-gray-500">not enough history yet</span>
+{% elif pct > 0 %}<span class="font-medium text-green-700">&#9650; up {{ pct }}% in 4 weeks</span>
+{% elif pct < 0 %}<span class="font-medium text-red-700">&#9660; down {{ -pct }}% in 4 weeks</span>
+{% else %}<span class="text-gray-600">= steady over 4 weeks</span>{% endif %}
+{%- endmacro %}
+
+<section id="scores" class="rounded-lg border border-gray-200 bg-white p-6 mb-6 space-y-5">
+  <div>
+    <h2 class="font-serif text-xl">Weekly score</h2>
+    <p class="text-xs text-gray-500">
+      Maintaining: the week reaches your 3-month average. Improving: the average itself goes up.
+      {% if trend.weeks_averaged and trend.weeks_averaged < 13 %}So far it covers {{ trend.weeks_averaged }} week{{ "" if trend.weeks_averaged == 1 else "s" }}.{% endif %}
+    </p>
+  </div>
+
+  <div class="grid gap-6 sm:grid-cols-2">
+    {% for s in trend.series %}
+    {% set top = [s.weeks | map(attribute="score") | max, s.average or 0, 1] | max %}
+    <div class="space-y-3">
+      <div>
+        <p class="text-sm text-gray-500">{{ s.label }}{% if trend.in_progress %}, so far this week{% endif %}</p>
+        <p class="text-3xl font-semibold">{{ "{:,}".format(s.current) }}</p>
+        <p class="text-xs text-gray-600">
+          {% if s.gap is none %}First week logged
+          {% elif s.gap >= 0 %}<span class="font-medium text-green-700">&#10003; {{ "{:,}".format(s.gap) }} above average</span>
+          {% elif trend.in_progress %}{{ "{:,}".format(-s.gap) }} to go to reach your average
+          {% else %}{{ "{:,}".format(-s.gap) }} below average{% endif %}
+        </p>
+      </div>
+
+      <div>
+        <div class="relative flex h-28 items-end gap-0.5 border-b border-gray-300" role="img"
+             aria-label="{{ s.label }} score per week, last 13 weeks and this one. Numbers are in the table below.">
+          {% for w in s.weeks %}
+          <div class="group/bar relative flex h-full flex-1 items-end">
+            <div class="w-full rounded-t {{ 'bg-accent' if not loop.last else 'border border-b-0 border-accent bg-accent-100' }} group-hover/bar:opacity-80"
+                 style="height: {{ (w.score / top * 100) | round(1) }}%{% if not w.score %}; border: 0{% endif %}"></div>
+            <div class="pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white group-hover/bar:block {{ 'left-0' if loop.index <= 7 else 'right-0' }}">
+              {{ w.start.strftime('%b %-d') }}: {{ "{:,}".format(w.score) }}
+            </div>
+          </div>
+          {% endfor %}
+          {% if s.average %}
+          <div class="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-gray-500"
+               style="bottom: {{ (s.average / top * 100) | round(1) }}%"></div>
+          {% endif %}
+        </div>
+        <div class="mt-1 flex justify-between text-xs text-gray-500">
+          <span>{{ s.weeks[0].start.strftime('%b %-d') }}</span>
+          <span>{{ "This week" if trend.in_progress else s.weeks[-1].start.strftime('%b %-d') }}</span>
+        </div>
+      </div>
+
+      <dl class="space-y-1 text-sm">
+        <div class="flex justify-between gap-3">
+          <dt class="text-gray-600"><span class="mr-1 inline-block w-4 border-t-2 border-dashed border-gray-500 align-middle"></span>3-month average</dt>
+          <dd class="font-medium tabular-nums">{{ "{:,}".format(s.average) if s.average is not none else "–" }}</dd>
+        </div>
+        <div class="text-right text-xs">{{ change(s.average_change_pct) }}</div>
+        {% for w in s.recent | reverse %}
+        <div class="flex justify-between gap-3">
+          <dt class="text-gray-600">Week of {{ w.start.strftime('%b %-d') }}</dt>
+          <dd class="tabular-nums">{{ "{:,}".format(w.score) }}</dd>
+        </div>
+        {% endfor %}
+        <div class="flex justify-between gap-3">
+          <dt class="text-gray-600">Average of those 3 weeks</dt>
+          <dd class="font-medium tabular-nums">{{ "{:,}".format(s.recent_average) if s.recent_average is not none else "–" }}</dd>
+        </div>
+      </dl>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if trend.vs_usual_pct is not none %}
+  <p class="text-sm text-gray-700">
+    Your sessions this week scored <span class="font-medium">{{ trend.vs_usual_pct }}%</span> of your usual
+    for the same exercises <span class="text-gray-500">(100% = your own 3-month average)</span>.
+  </p>
+  {% endif %}
+
+  <details class="text-sm">
+    <summary class="cursor-pointer text-gray-500 hover:text-gray-700">Show all weeks as a table</summary>
+    <table class="mt-2 min-w-full">
+      <thead>
+        <tr class="text-left text-gray-600">
+          <th class="py-1 font-medium">Week of</th>
+          {% for s in trend.series %}<th class="py-1 text-right font-medium">{{ s.label }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for w in trend.series[0].weeks | reverse %}
+        {% set row = loop.revindex0 %}
+        <tr>
+          <td class="py-1">{{ w.start.strftime('%b %-d') }}{% if loop.first and trend.in_progress %} (so far){% endif %}</td>
+          {% for s in trend.series %}<td class="py-1 text-right tabular-nums">{{ "{:,}".format(s.weeks[row].score) }}</td>{% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+</section>

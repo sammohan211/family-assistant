@@ -14,6 +14,7 @@ from family_assistant.auth.models import User
 from family_assistant.db import get_session
 from family_assistant.exercise.priorities import has_recent_logs, training_card
 from family_assistant.exercise.taxonomy import muscle_label
+from family_assistant.exercise.trends import get_score_trend
 from family_assistant.family_member.models import FamilyMember
 from family_assistant.grocery.services import (
     create_grocery_item,
@@ -96,6 +97,7 @@ def index(
                 if has_recent_logs(db, user=user, today=today)
                 else None
             ),
+            "score_trend": get_score_trend(db, user=user, today=today),
             "muscle_label": muscle_label,
         },
     )

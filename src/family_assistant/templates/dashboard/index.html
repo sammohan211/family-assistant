@@ -33,9 +33,23 @@
     {% if training %}
     {% set content = training.content %}
     {% set n = content.priorities | length %}
+    {% set strength, cardio = score_trend.series %}
     {% call card("training", "Training this week",
-                 (n ~ (" priority" if n == 1 else " priorities")) if n else "On track",
+                 "Strength " ~ "{:,}".format(strength.current) ~ " · Cardio " ~ "{:,}".format(cardio.current)
+                 ~ " · " ~ ((n ~ (" priority" if n == 1 else " priorities")) if n else "on track"),
                  "/exercise/weekly", "Weekly summary", extra_class="md:col-span-2") %}
+      <ul class="space-y-1 text-sm">
+        {% for s in score_trend.series %}
+        <li>
+          <span class="font-medium">{{ s.label }} {{ "{:,}".format(s.current) }}</span>
+          {% if s.average is not none %}
+          <span class="text-gray-600">· 3-month average {{ "{:,}".format(s.average) }}</span>
+          {% if s.gap >= 0 %}<span class="font-medium text-green-700">&#10003; reached</span>
+          {% else %}<span class="text-gray-600">· {{ "{:,}".format(-s.gap) }} to go</span>{% endif %}
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
           {% if not training.ai_used and training.content.priorities %}
           <form method="post" action="/exercise/priorities/refresh" x-data="{busy: false}" @submit="busy = true">
             {{ csrf_input() }}

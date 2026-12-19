@@ -146,6 +146,9 @@ def update_exercise(
     exercise = db.get(Exercise, exercise_id)
     if exercise is None:
         return None
+    scoring_changed = (
+        exercise.scoring_type != scoring_type or exercise.bodyweight_fraction != bodyweight_fraction
+    )
     exercise.name = name.strip()
     exercise.region = region
     exercise.modality = modality
@@ -154,10 +157,41 @@ def update_exercise(
     exercise.secondary_muscles = secondary
     exercise.scoring_type = scoring_type
     exercise.bodyweight_fraction = bodyweight_fraction
+    if scoring_changed:
+        _rescore_logs(db, exercise)
     invalidate_all(db)
     db.commit()
     db.refresh(exercise)
     return exercise
+
+
+def _rescore_logs(db: DbSession, exercise: Exercise) -> None:
+    """Re-score every log of ``exercise`` after its scoring changed, so old and
+    new sessions stay comparable. Each log keeps the body weight it was scored
+    with. A log without the inputs the new scoring needs keeps its old score.
+    """
+    statement = _with_relationships(
+        select(ExerciseLog).where(ExerciseLog.exercise_id == exercise.id)
+    )
+    for log in db.scalars(statement).all():
+        body_weight = (
+            log.body_weight_used if log.body_weight_used is not None else log.user.body_weight
+        )
+        try:
+            log.work_score = compute_work_score(
+                exercise.scoring_type,
+                body_weight=body_weight,
+                bodyweight_fraction=exercise.bodyweight_fraction,
+                sets=log.sets,
+                reps=log.reps,
+                weight=log.weight,
+                distance_km=log.distance_km,
+                duration_minutes=log.duration_minutes,
+                steps=log.steps,
+            )
+        except ScoringInputError:
+            continue
+        log.body_weight_used = body_weight
 
 
 def delete_exercise(db: DbSession, exercise_id: int) -> bool:
