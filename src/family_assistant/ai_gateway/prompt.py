@@ -144,7 +144,7 @@ Note: weighted exercises should use sets, reps, and weight.
 
 Input: "log a 5k run today, 28 minutes"
 Output: {"tool_calls": [{"name": "exercise.log_activity", "args": {"exercise_name": "run", "date": "2026-05-20", "distance_km": 5, "duration_minutes": 28}}], "reply": "Logged a 5K run for today."}
-Note: cardio always needs duration_minutes. Walking, running and hiking also need distance_km, and stair machines need steps. If the request leaves one out, ask for it.
+Note: cardio always needs duration_minutes. Walking, running, hiking and rowing also need distance_km, and stair machines need steps. If the request leaves one out, ask for it.
 
 Input: "log a workout today"
 Output: {"tool_calls": [], "reply": "Which exercise — a run, a lift, something specific?"}

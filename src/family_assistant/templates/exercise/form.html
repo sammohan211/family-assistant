@@ -56,8 +56,8 @@
             get needsSetsReps() { return this.scoring === "weighted" || this.scoring === "bodyweight_fraction"; },
             get needsWeight() { return this.scoring === "weighted"; },
             get needsDistance() { return this.scoring === "distance"; },
-            get showsDistance() { return this.scoring === "distance" || this.scoring === "timed"; },
-            get needsDuration() { return this.scoring === "timed" || this.cardioIds.includes(this.selectedId); },
+            get showsDistance() { return this.scoring === "distance" || this.scoring.startsWith("timed"); },
+            get needsDuration() { return this.scoring.startsWith("timed") || this.cardioIds.includes(this.selectedId); },
             get needsSteps() { return this.scoring === "steps"; }
           }'
           class="space-y-4 bg-white rounded-lg border border-gray-200 p-6">
@@ -160,6 +160,11 @@
                  x-bind:placeholder="last ? last.duration_minutes : ''" type="number" min="1" step="1"
                value="{{ duration_val }}"
                class="mt-1 block w-32 rounded-md border border-gray-300 px-3 py-2.5 shadow-sm focus:border-accent focus:ring-accent">
+        <p x-show="scoring === 'timed_bodyweight'" x-cloak class="mt-1 text-xs text-gray-500">
+          Score = minutes × 0.14 × your body weight
+          {% if user.body_weight %}({{ "%g"|format(user.body_weight) }}){% else %}(set body weight above first){% endif %}.
+          A minute takes about the effort of walking 0.14 km.
+        </p>
       </div>
 
       <div>

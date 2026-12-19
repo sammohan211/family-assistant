@@ -365,7 +365,7 @@ CATALOG: list[tuple[str, str, str, str, list[str], list[str], str, Decimal]] = [
         "gym",
         ["quads", "glutes", "hamstrings"],
         [],
-        "timed",
+        "timed_bodyweight",
         Decimal("1.000"),
     ),
     (
@@ -385,7 +385,7 @@ CATALOG: list[tuple[str, str, str, str, list[str], list[str], str, Decimal]] = [
         "home",
         ["upper_back", "quads"],
         [],
-        "timed",
+        "distance",
         Decimal("1.000"),
     ),
 ]

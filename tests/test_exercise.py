@@ -1158,3 +1158,15 @@ def test_cardio_requires_minutes_even_when_scored_by_distance(
     )
     assert response.status_code == 400
     assert "cardio requires duration_minutes" in response.text
+
+
+def test_elliptical_scores_minutes_with_body_weight() -> None:
+    inputs = dict.fromkeys(("bodyweight_fraction", "sets", "reps", "weight", "distance_km"))
+    score = compute_work_score(
+        "timed_bodyweight", body_weight=Decimal("213"), duration_minutes=20, **inputs
+    )
+    assert score == Decimal("596.4")  # 20 x 0.14 x 213
+    with pytest.raises(ScoringInputError, match="body_weight"):
+        compute_work_score("timed_bodyweight", body_weight=None, duration_minutes=20, **inputs)
+    with pytest.raises(ScoringInputError, match="duration_minutes"):
+        compute_work_score("timed_bodyweight", body_weight=Decimal("213"), **inputs)

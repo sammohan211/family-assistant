@@ -16,6 +16,7 @@ SCORING_TYPES: tuple[str, ...] = (
     "steps",
     "bodyweight_fraction",
     "timed",
+    "timed_bodyweight",
 )
 
 # Stair-machine steps that take about the effort of walking 1 km on the flat.
@@ -23,6 +24,11 @@ SCORING_TYPES: tuple[str, ...] = (
 # ml O2/kg/min per m/min) and a step is ~20.3 cm: 1000 / (0.203 * 18) = ~273.
 # Migration 0031 rescored old logs with the same number.
 STEPS_PER_KM = Decimal("273")
+
+# Flat-walking km that match one minute of moderate elliptical effort (~5 METs:
+# 4 net METs x 3.5 / 0.1 = 140 m). Used where the machine's own distance is not
+# comparable between brands.
+WALK_KM_PER_MINUTE = Decimal("0.14")
 
 
 class ScoringInputError(ValueError):
@@ -53,6 +59,7 @@ def compute_work_score(
       - steps:               steps / STEPS_PER_KM * body_weight
       - bodyweight_fraction: body_weight * bodyweight_fraction * reps * sets
       - timed:               duration_minutes
+      - timed_bodyweight:    duration_minutes * WALK_KM_PER_MINUTE * body_weight
     """
     if scoring_type == "weighted":
         if weight is None or reps is None or sets is None:
@@ -91,5 +98,14 @@ def compute_work_score(
         if duration_minutes is None:
             raise ScoringInputError("timed scoring requires duration_minutes")
         return _to_decimal(duration_minutes)
+
+    if scoring_type == "timed_bodyweight":
+        if duration_minutes is None:
+            raise ScoringInputError("timed_bodyweight scoring requires duration_minutes")
+        if body_weight is None:
+            raise ScoringInputError(
+                "timed_bodyweight scoring requires the user's body_weight to be set"
+            )
+        return _to_decimal(duration_minutes) * WALK_KM_PER_MINUTE * _to_decimal(body_weight)
 
     raise ScoringInputError(f"Unknown scoring_type: {scoring_type!r}")

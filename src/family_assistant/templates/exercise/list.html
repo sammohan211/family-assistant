@@ -41,7 +41,7 @@
           <td class="px-4 py-2 text-gray-700">
             {% if log.exercise.scoring_type == "weighted" %}
               {{ log.sets }} × {{ log.reps }} @ {{ "%g"|format(log.weight) }}
-            {% elif log.exercise.scoring_type in ("distance", "timed") and log.distance_km is not none %}
+            {% elif log.exercise.scoring_type in ("distance", "timed", "timed_bodyweight") and log.distance_km is not none %}
               {{ "%g"|format(log.distance_km) }} km
             {% elif log.exercise.scoring_type == "bodyweight_fraction" %}
               {{ log.sets }} × {{ log.reps }}

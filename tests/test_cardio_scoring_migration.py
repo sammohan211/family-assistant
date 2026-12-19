@@ -61,14 +61,15 @@ def test_rescores_cardio_and_back(engine: Engine, alembic_cfg: Config) -> None:
                 ),
                 {"name": name},
             ).scalar_one()
-            for name in ("Treadmill", "Hiking", "StairMaster", "Rowing machine")
+            for name in ("Treadmill", "Hiking", "StairMaster", "Rowing machine", "Elliptical")
         }
         for name, km, minutes, weight, notes in (
             ("Treadmill", 2.4, 30, 213, None),
             ("Hiking", 5, None, 142, None),  # no duration: scored 0 before
             ("StairMaster", None, 52, 213, "1800 steps"),
             ("StairMaster", None, 10, None, None),  # estimated; profile weight
-            ("Rowing machine", 3, 20, 213, None),  # stays on minutes
+            ("Rowing machine", 3, 20, 213, None),
+            ("Elliptical", 3, 20, 213, None),  # its distance is ignored
         ):
             conn.execute(
                 text(
@@ -93,7 +94,8 @@ def test_rescores_cardio_and_back(engine: Engine, alembic_cfg: Config) -> None:
         (None, None, Decimal("710.000")),
         (1800, "1800 steps", Decimal("1404.396")),
         (346, "(steps est.)", Decimal("253.480")),
-        (None, None, Decimal("20.000")),
+        (None, None, Decimal("639.000")),
+        (None, None, Decimal("596.400")),
     ]
 
     command.downgrade(alembic_cfg, BEFORE)
@@ -102,5 +104,6 @@ def test_rescores_cardio_and_back(engine: Engine, alembic_cfg: Config) -> None:
         (None, Decimal("0.000")),
         ("1800 steps", Decimal("52.000")),
         (None, Decimal("10.000")),
+        (None, Decimal("20.000")),
         (None, Decimal("20.000")),
     ]

@@ -365,7 +365,7 @@ TOOLS: dict[str, ToolSpec] = {
                 "Provide the inputs the exercise's scoring_type expects: "
                 "weighted -> sets/reps/weight; distance -> distance_km; "
                 "steps (stair machines) -> steps; "
-                "bodyweight_fraction -> sets/reps; timed -> duration_minutes, "
+                "bodyweight_fraction -> sets/reps; timed and timed_bodyweight -> duration_minutes, "
                 "with distance_km optional. Every cardio exercise also needs "
                 "duration_minutes; it is optional on strength."
             ),
