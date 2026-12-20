@@ -27,7 +27,7 @@ Run it over SSH (`ssh family-assistant-sam .local/bin/rc list`), or ask any sess
 | `rc list` | repos on the server and whether each is on |
 | `rc on <repo>` | start its session, and start it at boot |
 | `rc off <repo>` | stop it. Stopping the repo you're talking from ends that conversation. |
-| `rc restart <repo>` | restart it (needed after a service-file change) |
+| `rc restart <repo>` | restart it (needed after a service-file change or a new login) |
 | `rc attach <repo>` | see its screen; `Ctrl-a d` leaves it running |
 | `rc add <github-name> <Folder>` | clone a repo, code only |
 
@@ -38,6 +38,29 @@ Run it over SSH (`ssh family-assistant-sam .local/bin/rc list`), or ask any sess
 3. First start only: `rc attach <Folder>`, answer `y` to "Trust …? [y/N]", then `Ctrl-a d`.
 
 It then shows in the app as `<folder-name>-<two words>`. Each restart opens a fresh session with a new name; archive old entries in the app.
+
+## Signed out
+
+Claude's login on the server can lapse, and only a person can renew it because it goes through the browser.
+
+**Signs:** the app asks you to sign in, or the session fails with a 401 even though its screen still says "Connected". After a reboot, the service may keep restarting instead.
+
+**Check** (look for `"loggedIn": false`):
+
+```
+ssh family-assistant-sam '~/.local/bin/claude auth status'
+```
+
+**Fix:** sign in from a real terminal (not `!` inside Claude Code, which can't take the pasted code), then restart each repo that is on:
+
+```
+ssh -t family-assistant-sam '~/.local/bin/claude auth login'
+ssh family-assistant-sam .local/bin/rc restart Family_Assistant
+```
+
+A new session appears in the app about 30 seconds later; archive the old one.
+
+**Timing:** it has happened twice (2026-11-20 and 2026-12-19), each about 28 days after signing in. That suggests a fixed expiry, but it isn't confirmed.
 
 ## Memory
 
